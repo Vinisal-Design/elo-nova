@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Nova Cooperativa</title></head>
+<body>
+<script>
+/* Lê a peça do endereço: #f=apresentacao&a=NOVA-x&s1=capa&s1.titulo=Texto+com+espaços&s2=cards&s2.c1=Nome|Texto|icone ... */
+var FORMATO = "carrossel", ARQUIVO = "NOVA-peca", SLIDES = [];
+(function () {
+  var bruto = (location.hash || location.search || "").replace(/^[#?]/, "");
+  var dec = function (v) { try { return decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) { return v.replace(/\+/g, " "); } };
+  var mapa = {}, LISTAS = { itens: 1, icones: 1, itensA: 1, itensB: 1 };
+  bruto.split("&").forEach(function (par) {
+    var i = par.indexOf("="); if (i < 1) return;
+    var k = dec(par.slice(0, i)).trim(), v = dec(par.slice(i + 1)).trim(); if (!v) return;
+    if (k === "f") { FORMATO = v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return; }
+    if (k === "a") { ARQUIVO = v.replace(/[^\w-]+/g, "-"); return; }
+    var m = k.match(/^s(\d+)(?:\.(\w+))?$/i); if (!m) return;
+    var s = mapa[m[1]] || (mapa[m[1]] = {}), c = m[2];
+    if (!c) { s.tipo = v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return; }
+    var trio = function (x) { var p = x.split("|").map(function (y) { return y.trim(); }); return { nome: p[0] || "", texto: p[1] || "", icone: p[2] || "" }; };
+    if (/^c\d+$/.test(c)) (s.cards = s.cards || []).push(trio(v));
+    else if (/^p\d+$/.test(c)) (s.passos = s.passos || []).push(trio(v));
+    else if (LISTAS[c]) s[c] = v.split("|").map(function (y) { return y.trim(); }).filter(Boolean);
+    else s[c] = v;
+  });
+  SLIDES = Object.keys(mapa).sort(function (x, y) { return x - y; }).map(function (n) { return mapa[n]; }).filter(function (s) { return s.tipo; });
+  if (!SLIDES.length) document.body.innerHTML = '<p style="font:18px Arial;padding:40px;color:#243642">Este link não trouxe os dados da peça. Peça de novo no Gemini.</p>';
+})();
+if (SLIDES.length) document.write('<script src="elo.js"><\/script>');
+</script>
+</body>
+</html>
