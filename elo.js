@@ -84,7 +84,7 @@ function social(s, i, n){
 const ESCURO = { capa: 1, secao: 1, numero: 1, citacao: 1, encerramento: 1 };
 function deck(s, i, n){
   const claro = !ESCURO[s.tipo] && !s.foto;
-  const top = '<div class="top">' + (claro ? logoEsc() : logo()) + '<span class="pgn">' + (i + 1) + "</span></div>";
+  const top = '<div class="top">' + (claro ? logoEsc() : logo()) + "</div>";
   const L = (x) => esc(x);
   let h = "";
   const tag = s.tag ? '<p class="tag">' + L(s.tag) + "</p>" : "";
