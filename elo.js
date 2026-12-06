@@ -5,7 +5,7 @@ var __eloFotos = {"diretora-rh": "1wRxHrq57Lizp-sUO3LVYnAh9i7fH6aon", "reuniao-g
   var porId = {}; Object.keys(__eloFotos).forEach(function (n) { porId[__eloFotos[n]] = n; });
   (typeof SLIDES === "undefined" ? [] : SLIDES).forEach(function (s) { if (!s || !s.foto) return; var f = String(s.foto).trim(), n = f.toLowerCase().replace(/\.jpe?g$/, "");
     var m = f.match(/\/d\/([\w-]{20,})/); if (m && porId[m[1]]) n = porId[m[1]];
-    if (__eloFotos[n]) s.foto = __eloBase + "fotos/" + n + ".jpg"; else if (!/^https?:\/\//.test(f)) delete s.foto; });
+    if (__eloFotos[n] || /^[a-z0-9-]{3,60}$/.test(n)) s.foto = __eloBase + "fotos/" + n + ".jpg"; else if (!/^https?:\/\//.test(f)) delete s.foto; });
 })();
 var __eloFonte = (function () {
   var d = document, v = d.createElement("meta"); v.name = "viewport"; v.content = "width=device-width,initial-scale=1"; d.head.appendChild(v);
