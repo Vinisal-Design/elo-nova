@@ -164,13 +164,13 @@ async function render(sl){ const old = sl.style.transform; sl.style.transform = 
   const cv = await html2canvas(sl, { scale: 2, width: W, height: H, backgroundColor: null, useCORS: true }); sl.style.transform = old; return cv; }
 async function baixarPDF(){ const st = document.getElementById("st"), b = document.getElementById("bpdf"); b.disabled = true;
   try { const { jsPDF } = window.jspdf; const or = W > H ? "landscape" : "portrait"; const pdf = new jsPDF({ unit: "px", format: [W, H], orientation: or, hotfixes: ["px_scaling"] });
-    const sls = [...document.querySelectorAll(".slide")];
+    const sls = [...document.querySelectorAll("#deck > .holder > .slide")];
     for (let i = 0; i < sls.length; i++){ st.textContent = "Gerando página " + (i + 1) + " de " + sls.length + "…"; const cv = await render(sls[i]); if (i) pdf.addPage([W, H], or); pdf.addImage(cv, "PNG", 0, 0, W, H, undefined, "SLOW"); }
     pdf.save(ARQUIVO + ".pdf"); st.textContent = "PDF baixado.";
   } catch (e) { st.textContent = "Não consegui gerar o PDF: " + e.message; } b.disabled = false; escala(); }
 function salvar(blob, nome){ const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nome; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 4000); }
 async function baixarPNG(){ const st = document.getElementById("st"), b = document.getElementById("bpng"); b.disabled = true;
-  try { const sls = [...document.querySelectorAll(".slide")];
+  try { const sls = [...document.querySelectorAll("#deck > .holder > .slide")];
     if (sls.length === 1){ const cv = await render(sls[0]); const blob = await new Promise(r => cv.toBlob(r, "image/png")); salvar(blob, ARQUIVO + ".png"); }
     else { const z = new JSZip(); for (let i = 0; i < sls.length; i++){ st.textContent = "Gerando imagem " + (i + 1) + " de " + sls.length + "…"; const cv = await render(sls[i]); z.file(ARQUIVO + "-" + String(i + 1).padStart(2, "0") + ".png", cv.toDataURL("image/png").split(",")[1], { base64: true }); }
       const blob = await z.generateAsync({ type: "blob" }); salvar(blob, ARQUIVO + ".zip"); }
@@ -199,7 +199,7 @@ function runs(el){ /* quebra de linha igual à do slide: mede cada palavra e que
   return out; }
 async function baixarPPTX(){ const st = document.getElementById("st"), b = document.getElementById("bppt"); b.disabled = true;
   try { const pres = new PptxGenJS(), wi = W / 144, hi = H / 144; pres.defineLayout({ name: "NOVA", width: wi, height: hi }); pres.layout = "NOVA";
-    const sls = [...document.querySelectorAll(".slide")];
+    const sls = [...document.querySelectorAll("#deck > .holder > .slide")];
     for (let i = 0; i < sls.length; i++){ st.textContent = "Montando o PowerPoint: slide " + (i + 1) + " de " + sls.length + "…";
       const sl = sls[i], old = sl.style.transform; sl.style.transform = "none";
       const els = [...sl.querySelectorAll(TXT_SEL)].filter(e => e.textContent.trim() && !e.closest(".cta") || e.classList.contains("cta"));
