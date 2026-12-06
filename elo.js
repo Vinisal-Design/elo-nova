@@ -152,11 +152,11 @@ addEventListener("touchend", e => { if (X0 === null) return; const dx = e.change
 function escala(){ document.querySelectorAll(".holder").forEach(h => { h.firstChild.style.transform = "scale(" + (h.clientWidth / W) + ")"; }); }
 window.addEventListener("resize", () => { ajustaLargura(); escala(); vai(0); });
 async function render(sl){ const old = sl.style.transform; sl.style.transform = "none";
-  const cv = await html2canvas(sl, { scale: AP ? 1 : 2, width: W, height: H, backgroundColor: null, useCORS: true }); sl.style.transform = old; return cv; }
+  const cv = await html2canvas(sl, { scale: 2, width: W, height: H, backgroundColor: null, useCORS: true }); sl.style.transform = old; return cv; }
 async function baixarPDF(){ const st = document.getElementById("st"), b = document.getElementById("bpdf"); b.disabled = true;
   try { const { jsPDF } = window.jspdf; const or = W > H ? "landscape" : "portrait"; const pdf = new jsPDF({ unit: "px", format: [W, H], orientation: or, hotfixes: ["px_scaling"] });
     const sls = [...document.querySelectorAll(".slide")];
-    for (let i = 0; i < sls.length; i++){ st.textContent = "Gerando página " + (i + 1) + " de " + sls.length + "…"; const cv = await render(sls[i]); if (i) pdf.addPage([W, H], or); pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, W, H); }
+    for (let i = 0; i < sls.length; i++){ st.textContent = "Gerando página " + (i + 1) + " de " + sls.length + "…"; const cv = await render(sls[i]); if (i) pdf.addPage([W, H], or); pdf.addImage(cv, "PNG", 0, 0, W, H, undefined, "SLOW"); }
     pdf.save(ARQUIVO + ".pdf"); st.textContent = "PDF baixado.";
   } catch (e) { st.textContent = "Não consegui gerar o PDF: " + e.message; } b.disabled = false; escala(); }
 function salvar(blob, nome){ const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nome; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 4000); }
@@ -196,7 +196,7 @@ async function baixarPPTX(){ const st = document.getElementById("st"), b = docum
       const els = [...sl.querySelectorAll(TXT_SEL)].filter(e => e.textContent.trim() && !e.closest(".cta") || e.classList.contains("cta"));
       const R = sl.getBoundingClientRect(), caixas = els.map(e => ({ e, r: e.getBoundingClientRect(), cs: getComputedStyle(e) }));
       els.forEach(e => e.style.visibility = "hidden");
-      const cv = await html2canvas(sl, { scale: 1, width: W, height: H, backgroundColor: null, useCORS: true });
+      const cv = await html2canvas(sl, { scale: 2, width: W, height: H, backgroundColor: null, useCORS: true });
       els.forEach(e => e.style.visibility = ""); sl.style.transform = old;
       const s = pres.addSlide(); s.background = { data: cv.toDataURL("image/png") };
       caixas.forEach(({ e, r, cs }) => { const fs = parseFloat(cs.fontSize) * 0.5, lh = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 1.2;
