@@ -120,6 +120,9 @@ function deck(s, i, n){
     h = '<div class="sp"></div><div class="txt">' + tag + "<h1>" + tit(s.titulo, s.destaque) + '</h1><table class="tab"><thead><tr>' + cols.map((c, k) => '<th class="' + (k === hl && k ? "hl" : "") + '">' + L(c) + "</th>").join("") + "</tr></thead><tbody>" + rows.map(r => "<tr>" + cols.map((_, k) => '<td class="' + (k === hl && k ? "hl" : "") + '">' + L((r || [])[k] || "") + "</td>").join("") + "</tr>").join("") + "</tbody></table>" + (s.fonte ? '<p class="foot" style="color:#5B6670">' + L(s.fonte) + "</p>" : "") + '</div><div class="sp"></div>'; }
   else if (s.tipo === "comparacao") h = '<div class="sp" style="flex:.5"></div><div class="txt">' + tag + "<h1>" + tit(s.titulo, s.destaque) + '</h1><div class="cmp"><div><h3>' + L(s.colunaA) + "</h3><ul>" + (s.itensA || []).map(x => "<li>" + L(x) + "</li>").join("") + '</ul></div><div class="b"><h3>' + L(s.colunaB) + "</h3><ul>" + (s.itensB || []).map(x => "<li>" + L(x) + "</li>").join("") + "</ul></div></div></div><div class=\"sp\"></div>";
   else h = '<div class="sp"></div><div class="txt">' + tag + "<h1>" + tit(s.titulo, s.destaque) + "</h1></div><div class=\"sp\"></div>";
+  /* conteúdo sempre no meio do slide (só a capa e o encerramento seguem a composição própria) */
+  if (s.tipo !== "capa" && s.tipo !== "encerramento") { h = h.replace(/^<div class="sp" style="flex:\.[0-9]"><\/div>/, '<div class="sp"></div>');
+    if (h.indexOf('<div class="sp"') !== 0) h = '<div class="sp"></div>' + h; if (!/<div class="sp"><\/div>$/.test(h)) h += '<div class="sp"></div>'; }
   if (s.foto) h = h.replace('class="txt', 'style="--tw:' + (s.tipo === "capa" ? 820 : 760) + 'px" class="txt');
   return { cls: "ap" + (claro ? " claro" : ""), html: fundo(s, i, claro) + '<div class="wrap">' + top + h + "</div>" };
 }
